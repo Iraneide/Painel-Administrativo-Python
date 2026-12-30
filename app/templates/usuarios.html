@@ -1,0 +1,169 @@
+﻿{% set u = usuarios.usuario %}
+{% set acao = usuarios.acao %}
+{% set voltar = url_for('painel.inicio', secao='usuarios') %}
+{% set rotulos = {'nome':'Nome', 'telefone':'Telefone', 'email':'E-mail', 'cpf':'CPF', 'cep':'CEP',
+    'endereco':'Endereço', 'numero':'Número', 'complemento':'Complemento', 'bairro':'Bairro',
+    'cidade':'Cidade', 'estado':'Estado', 'assinatura':'Assinatura'} %}
+{% macro icone(tipo) %}
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    {% if tipo in ('ativar', 'desativar') %}
+    <path d="M12 2v10M6.3 5.7a9 9 0 1 0 11.4 0"/>    {% elif tipo == 'editar' %}
+    <path d="M14 5l5 5M4 15 16.5 2.5a1.5 1.5 0 0 1 2 0l3 3a1.5 1.5 0 0 1 0 2L9 20l-6 1Z"/>
+    {% elif tipo == 'excluir' %}
+    <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/>
+    {% elif tipo == 'buscar' %}
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+    {% elif tipo == 'grupo' %}
+    <circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M18 14a5 5 0 0 1 4 5v2"/>
+    {% elif tipo == 'escudo' %}
+    <path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5Z M8.5 11.5l2.5 2.5 5-5"/>
+    {% elif tipo == 'novo' %}
+    <circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M19 8v6m-3-3h6"/>
+    {% endif %}
+</svg>
+{% endmacro %}
+<section class="area-conteudo cad{% if acao == 'listar' %} lista-usuarios{% endif %}">
+    {% if usuarios.erro %}<p class="erro" role="alert">{{ usuarios.erro }}</p>{% endif %}
+    {% if acao == 'listar' %}
+    <div class="topo-equipe">
+        <div class="simbolo">{{ icone('grupo') }}</div>
+        <div><h1>Usuários</h1><p>Gerencie as contas e os níveis de acesso ao sistema.</p></div>
+        <a class="principal" href="{{ voltar }}&amp;acao=novo">{{ icone('novo') }} Novo usuário</a>
+    </div>
+    <div class="barra-equipe">
+        <nav aria-label="Filtrar por situação">
+            {% for chave, rotulo in [('todos','Todos'), ('ativos','Ativos'), ('inativos','Inativos')] %}
+            <a href="{{ url_for('painel.inicio', secao='usuarios', filtro=chave, q=usuarios.busca) }}"
+               {% if usuarios.filtro == chave %}aria-current="page"{% endif %}>{{ rotulo }} <b>{{ usuarios.totais[chave] }}</b></a>
+            {% endfor %}
+        </nav>
+        <form role="search">
+            <input type="hidden" name="secao" value="usuarios">
+            <input type="hidden" name="filtro" value="{{ usuarios.filtro }}">
+            <input type="search" name="q" aria-label="Nome, e-mail ou ID" placeholder="Buscar por nome, e-mail ou ID" maxlength="100" value="{{ usuarios.busca }}">
+            <button aria-label="Buscar" title="Buscar">{{ icone('buscar') }}</button>
+            {% if usuarios.busca %}<a href="{{ voltar }}">Limpar</a>{% endif %}
+        </form>
+    </div>
+    <div class="tabela">
+        <table aria-label="Usuários cadastrados">
+            <thead><tr><th>Usuário</th><th>Telefone</th><th>Nível de acesso</th><th>Situação</th><th>Ações</th></tr></thead>            <tbody>
+            {% for item in usuarios.lista %}
+            <tr>
+
+                <td><div class="pessoa">
+                    {% set partes = (item.nome or '').split() %}
+                    {% if item.foto %}
+                    <img loading="lazy" alt="" src="{{ url_for('painel.foto_usuario', codigo=item.id, v=item.foto) }}">
+                    {% else %}
+                    <span aria-hidden="true">{{ (partes[0][0] if partes else '?')|upper }}{{ partes[-1][0]|upper if partes|length > 1 }}</span>{% endif %}
+                    <div><strong>{{ item.nome or 'Sem nome' }}</strong> <em>#{{ item.id }}</em><small>{{ item.email or '—' }}</small></div>
+                </div></td>
+                {% set tel = item.telefone or '' %}
+                <td>{{ '(' ~ tel[:2] ~ ') ' ~ tel[2:-4] ~ '-' ~ tel[-4:] if tel.isdigit() and tel|length in (10,11) else tel or '—' }}</td>
+                <td><span class="nivel">{% if item.nivel == 'Administrador' %}{{ icone('escudo') }}{% endif %}{{ item.nivel|capitalize }}</span></td>
+                <td><span class="status {{ 'ativo' if item.ativo == 'Sim' }}">{{ 'Ativo' if item.ativo == 'Sim' else 'Inativo' }}</span></td>
+                <td><div class="acoes">
+                    {% set acesso = 'desativar' if item.ativo == 'Sim' else 'ativar' %}
+                    {% for op in [acesso, 'editar', 'excluir'] %}
+                    {% set texto = op|capitalize %}
+                    {% if op != 'editar' and item.id == session.usuario_id %}
+                    <span class="acao bloqueada" role="img" aria-label="{{ texto }} indisponível para sua própria conta" title="Você não pode {{ op }} sua própria conta">{{ icone(op) }}<span>{{ texto }}</span></span>
+                    {% else %}
+                    <a class="acao {{ op }}" title="{{ texto }} usuário" aria-label="{{ texto }} {{ item.nome }}" href="{{ voltar }}&amp;acao={{ op }}&amp;id={{ item.id }}">{{ icone(op) }}<span>{{ texto }}</span></a>
+                    {% endif %}
+                    {% endfor %}                </div></td>
+            </tr>
+            {% else %}<tr><td class="vazio" colspan="5">Nenhum usuário encontrado. <a href="{{ voltar }}">Ver todos</a></td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <a class="voltar-lista" href="{{ voltar }}">← Voltar à lista</a>
+    {% if acao in ('ativar', 'desativar') %}
+    <h2>{{ acao|capitalize }} {{ u.nome }}?</h2>
+    <p>{{ u.email }} {{ 'poderá entrar no sistema novamente.' if acao == 'ativar' else 'perderá o acesso ao sistema. O cadastro será mantido.' }}</p>
+    <form method="post" class="linha">
+        <input type="hidden" name="token" value="{{ usuarios.token }}">
+        <button name="confirmar" value="sim">{{ acao|capitalize }} usuário</button>
+        <a data-cancelar href="{{ voltar }}">Cancelar</a>
+    </form>
+    {% elif acao == 'excluir' %}
+    <h2>Excluir {{ u.nome }}?</h2>
+    <p>O cadastro de {{ u.email }} (ID {{ u.id }}) será excluído permanentemente.</p>
+    <form method="post" class="linha">
+        <input type="hidden" name="token" value="{{ usuarios.token }}">
+        <button class="perigo" name="confirmar" value="sim">Confirmar exclusão</button>
+        <a data-cancelar href="{{ voltar }}">Cancelar</a>
+    </form>
+    {% else %}
+    {% set leitura = acao == 'ver' %}
+    <form method="post" enctype="multipart/form-data" autocomplete="off" {% if not leitura %}data-busca-cep{% endif %}>
+        <input type="hidden" name="token" value="{{ usuarios.token }}">
+        {% if u.id %}
+        <p>ID {{ u.id }} · Cadastro em {{ u.data_cadastro.strftime('%d/%m/%Y %H:%M') if u.data_cadastro else '—' }}
+        · Última atualização em {{ u.data_atualizacao.strftime('%d/%m/%Y %H:%M') if u.data_atualizacao else '—' }}</p>
+        {% endif %}
+        {% for titulo, campos in [('Dados pessoais', ['nome','email','telefone','cpf','assinatura']), ('Endereço', ['cep','endereco','numero','complemento','bairro','cidade','estado'])] %}
+        <h2>{{ titulo }}</h2>
+        {% if 'cep' in campos and not leitura %}
+        <small role="status" data-status-cep>Digite os 8 números do CEP para buscar o endereço.</small>
+        {% endif %}
+        <div class="grade">
+            {% for k in campos %}
+            <label>{{ rotulos[k] }}{{ ' *' if k in ['nome','email'] and not leitura }}
+                <input name="{{ k }}" value="{{ u.get(k) or '' }}" maxlength="{{ usuarios.limites[k] }}"
+                       type="{{ 'email' if k=='email' else 'text' }}"
+                       {% if k in ['telefone','cpf','cep'] %}data-mascara="{{ k }}" inputmode="numeric"{% endif %}
+                       {% if k in ['nome','email'] %}required{% endif %} {% if leitura %}readonly{% endif %}>
+            </label>
+            {% endfor %}
+            {% if loop.first %}
+            <div class="linha">
+                {% if u.foto %}<img src="{{ url_for('painel.foto_usuario', codigo=u.id) }}" alt="Foto de perfil">{% endif %}
+                {% if not leitura %}<label>Foto (JPG ou PNG, até 2 MB)<input type="file" name="foto" accept="image/jpeg,image/png"></label>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <h2>Acesso ao sistema</h2>
+        <div class="grade">
+            {% for k, nome_campo, opcoes in [('nivel','Nível',usuarios.niveis), ('ativo','Ativo',usuarios.situacoes)] %}
+            <label>{{ nome_campo }}
+                {% if leitura or u.id == session.usuario_id %}
+                <input name="{{ k }}" value="{{ u[k] }}" readonly>
+                {% else %}
+                <select name="{{ k }}" required>
+                    {% for valor in opcoes %}<option {{ 'selected' if u[k] == valor }}>{{ valor }}</option>{% endfor %}
+                </select>
+                {% endif %}
+            </label>
+            {% endfor %}
+            {% if not leitura %}
+            {% for k, texto in [('senha','Senha'),('confirmar_senha','Confirmar senha')] %}
+            <label>{{ texto }}{{ ' *' if acao == 'novo' }}
+                <input type="password" name="{{ k }}" autocomplete="new-password" minlength="8" maxlength="72" {{ 'required' if acao == 'novo' }}>
+            </label>
+            {% endfor %}
+            {% endif %}
+        </div>
+        {% if leitura %}
+        <div class="linha"><a class="principal" href="{{ voltar }}&amp;acao=editar&amp;id={{ u.id }}">Editar usuário</a><a data-cancelar href="{{ voltar }}">Fechar</a></div>
+        {% else %}
+        <p>Senha de 8 caracteres a 72 bytes. {% if acao == 'editar' %}Deixe as senhas em branco para manter a atual.{% endif %}</p>
+        <div class="linha"><button>{{ 'Cadastrar usuário' if acao == 'novo' else 'Salvar alterações' }}</button><a data-cancelar href="{{ voltar }}">Cancelar</a></div>
+        {% endif %}
+    </form>
+    {% endif %}
+    {% endif %}
+</section>
+{% if acao == 'listar' %}
+<dialog id="modal-usuario" aria-labelledby="titulo-modal-usuario">
+    <div class="cabecalho-modal">
+        <h2 id="titulo-modal-usuario"></h2>
+        <button type="button" data-cancelar aria-label="Fechar janela">×</button>
+    </div>
+    <div class="conteudo-modal"></div>
+</dialog>
+{% endif %}
+

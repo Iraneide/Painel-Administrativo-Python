@@ -1,0 +1,59 @@
+﻿{% macro campo(chave, titulo, tipo='text', largura=6) %}
+<label style="--colunas: {{ largura }}">{{ titulo }}
+    <input type="{{ tipo }}" name="{{ chave }}" maxlength="{{ limites[chave] }}"
+           {% if chave in ('cpf', 'telefone', 'cep') %}data-mascara="{{ chave }}" inputmode="numeric"{% endif %}
+           value="{{ dados[chave] or '' }}" {% if chave in ('nome', 'email') %}required{% endif %}>
+</label>
+{% endmacro %}
+<form method="post" action="{{ url_for('painel.perfil') }}" enctype="multipart/form-data">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label class="foto-perfil">
+        {% if imagem %}<img src="{{ imagem }}" alt="Foto atual">{% endif %}
+        Foto do perfil
+        <input type="file" name="foto" accept="image/jpeg,image/png">
+        <small>JPG ou PNG de até 2 MB</small>
+    </label>
+    <h3>Dados pessoais</h3>
+    <div class="campos-perfil">
+        {{ campo('nome', 'Nome') }}
+        {{ campo('telefone', 'Telefone', 'tel') }}
+        {{ campo('email', 'E-mail', 'email') }}
+        {{ campo('cpf', 'CPF') }}
+    </div>
+    <h3>Endereço</h3>
+    <small role="status" data-status-cep></small>
+    <div class="campos-perfil">
+        {{ campo('cep', 'CEP', largura=4) }}
+        {{ campo('endereco', 'Endereço', largura=8) }}
+        {{ campo('numero', 'Número', largura=3) }}
+        {{ campo('complemento', 'Complemento', largura=9) }}
+        {{ campo('bairro', 'Bairro', largura=4) }}
+        {{ campo('cidade', 'Cidade', largura=5) }}
+        <label style="--colunas: 3">Estado
+            {% set estados = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split() %}
+            <select name="estado">
+                <option value="">Selecione</option>
+                {% if dados.estado and dados.estado not in estados %}
+                <option selected>{{ dados.estado }}</option>
+                {% endif %}
+                {% for uf in estados %}
+                <option {% if uf == dados.estado %}selected{% endif %}>{{ uf }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </div>
+    <h3>Senha de acesso</h3>
+    <small>Deixe os dois campos em branco para manter a senha atual.</small>
+    <div class="campos-perfil">
+        <label style="--colunas: 6">Crie uma senha
+            <input type="password" name="nova_senha" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Mínimo de 8 caracteres">
+        </label>
+        <label style="--colunas: 6">Confirmar senha
+            <input type="password" name="confirmar_senha" autocomplete="new-password" maxlength="72" placeholder="Repita a nova senha">
+        </label>
+    </div>
+    <div class="acoes-perfil">
+        <button type="button" data-fechar>Cancelar</button>
+        <button type="submit">Salvar alterações</button>
+    </div>
+</form>

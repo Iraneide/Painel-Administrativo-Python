@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Valtrevo</title>
+  <circle cx="30" cy="32" r="24" fill="#061c3b" stroke="#ffbd25" stroke-width="4"/>
+  <path fill="#ffda56" d="M30 0l4 17h-8zM30 64l-4-17h8zM0 32l15-4v8zM60 32l-15 4v-8z"/>
+  <g stroke="#061c3b" stroke-width="1.6" stroke-linejoin="round">
+    <path fill="#04dcff" d="M4 61l19-17 3 2 8-9 3 2 16-26-5-1 15-9-2 18-4-4-19 30-4-3-7 8-4-2z"/>
+    <path fill="#00caff" d="M6 54l19-26 9 9z"/>
+    <path fill="#ffca36" d="M52 15L26 27l8 10z"/>
+  </g>
+  <circle cx="30" cy="32" r="4.6" fill="#061c3b" stroke="#ffe277" stroke-width="2.8"/>
+</svg>

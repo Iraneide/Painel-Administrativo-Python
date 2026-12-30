@@ -1,0 +1,41 @@
+<dialog id="preferencias" aria-labelledby="titulo-config">
+    <div class="topo-perfil">
+        <h2 id="titulo-config">Configurações</h2>
+        <button type="button" aria-label="Fechar configurações" data-fechar>×</button>
+    </div>
+    <form {% if token_config %}method="post" action="{{ url_for('painel.configuracoes') }}" enctype="multipart/form-data"{% else %}method="dialog"{% endif %}>
+        {% if token_config %}
+        <input type="hidden" name="token" value="{{ token_config }}">
+        <h3>Identidade visual</h3>
+        <div class="campos-perfil">
+            {% for campo, titulo in [('logo','Logo'), ('icone','Ícone')] %}
+            <label class="marca-config">{{ titulo }}
+                <img src="{{ url_for('static', filename=config[campo|upper]) }}" alt="Prévia">
+                <input type="file" name="{{ campo }}" accept="image/png,image/jpeg" aria-describedby="formatos">
+            </label>
+            {% endfor %}
+        </div>
+        <small id="formatos">PNG ou JPG de até 2 MB por imagem. Para o ícone, prefira uma imagem quadrada.</small>
+        <h3>Dados do sistema</h3>
+        <div class="campos-perfil">
+            <label style="--colunas:12">Nome do sistema
+                <input name="nome_sistema" value="{{ config.NOME_SISTEMA }}" maxlength="150" required>
+            </label>
+            <label style="--colunas:7">E-mail
+                <input type="email" name="email_sistema" value="{{ config.EMAIL_SISTEMA }}" maxlength="254" required>
+            </label>
+            <label style="--colunas:5">Telefone
+                <input type="tel" name="telefone_sistema" value="{{ config.TELEFONE_SISTEMA }}" maxlength="30" placeholder="(00) 00000-0000">
+            </label>
+            <label style="--colunas:12">Endereço
+                <input name="endereco_sistema" value="{{ config.ENDERECO_SISTEMA }}" maxlength="255">
+            </label>
+        </div>
+        {% endif %}
+        <label class="preferencia-local"><input type="checkbox" id="compacto"> Iniciar com o menu recolhido neste navegador</label>
+        <div class="acoes-perfil">
+            <button type="button" data-fechar>Cancelar</button>
+            <button type="submit">Salvar alterações</button>
+        </div>
+    </form>
+</dialog>

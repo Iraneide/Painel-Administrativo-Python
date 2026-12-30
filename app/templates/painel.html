@@ -1,0 +1,226 @@
+﻿{% set marca = config.NOME_SISTEMA.removeprefix('Sistema ') %}
+{% set menus = {'inicio': 'Dashboard', 'usuarios': 'Listar usuários', 'permissoes': 'Permissões', 'relatorios': 'Relatórios'} %}
+{% set submenu = ('usuarios', 'permissoes') %}
+{% set atual = request.args.get('secao', 'inicio') %}
+{% if atual not in menus %}{% set atual = 'inicio' %}{% endif %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if usuarios %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/usuarios.css', v='acesso-5') }}">
+    {% endif %}
+    <title>Painel | {{ marca }}</title>
+    <link rel="icon" href="{{ url_for('static', filename=config.ICONE) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/painel.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/conta.css', v='config-1') }}">
+    <script defer src="{{ url_for('static', filename='js/mascaras.js', v='perfil-2') }}"></script>
+    <script defer src="{{ url_for('static', filename='js/conta.js', v='cep-2') }}"></script>
+    {% if usuarios and usuarios.acao == 'listar' %}
+    <script defer src="{{ url_for('static', filename='js/usuarios.js', v='1') }}"></script>
+    {% endif %}
+    <script defer src="{{ url_for('static', filename='js/sessao.js') }}"></script>
+</head>
+<body>
+    {% set mensagens = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensagem in mensagens if categoria == 'success' %}
+        <dialog class="sucesso-perfil" aria-labelledby="titulo-sucesso-{{ loop.index }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="20"/>
+                <path d="m15 24 6 6 12-13"/>
+            </svg>
+            <h2 id="titulo-sucesso-{{ loop.index }}">{{ mensagem }}</h2>
+            <form method="dialog"><button autofocus>Voltar ao painel</button></form>
+        </dialog>
+    {% endfor %}
+    {% for categoria, mensagem in mensagens if categoria != 'success' %}
+        {% if loop.first %}<div class="avisos-perfil">{% endif %}
+        <div class="aviso-perfil" role="alert">
+            <span>{{ mensagem }}</span>
+            <button type="button" aria-label="Fechar notificação">×</button>
+        </div>
+        {% if loop.last %}</div>{% endif %}
+    {% endfor %}
+    <button class="fundo-menu" aria-label="Fechar menu" tabindex="-1" hidden></button>
+    <aside class="menu-lateral" id="lateral" tabindex="-1" hidden>
+        <button class="controle fechar" aria-label="Fechar menu">×</button>
+        <a class="marca" href="{{ url_for('painel.inicio') }}">
+            <img src="{{ url_for('static', filename=config.LOGO) }}" alt="{{ config.NOME_SISTEMA }}">
+            <span>{{ marca }}<small>Portal de gestão</small></span>
+        </a>
+
+        <p class="titulo-menu">PRINCIPAL</p>
+        <nav aria-label="Menu principal">
+            {% for chave, titulo in menus.items() if chave != 'permissoes' %}
+            {% if chave == 'usuarios' %}
+            {% if nivel == "Administrador" %}<details class="grupo-usuarios"{% if atual in submenu %} open{% endif %}>
+                <summary class="link-menu">
+                    <span aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.5a4 4 0 0 1 0 7.5M18 14a5 5 0 0 1 4 5v2"/>
+                        </svg>
+                    </span>
+                    Usuários
+                </summary>
+                {% for item in submenu %}
+                <a class="link-menu{% if atual == item %} selecionado{% endif %}"
+                   href="{{ url_for('painel.inicio', secao=item) }}"
+                   {% if atual == item %}aria-current="page"{% endif %}>{{ menus[item] }}</a>
+                {% endfor %}
+            </details>
+            {% endif %} {% else %}
+            <a class="link-menu{% if atual == chave %} selecionado{% endif %}"
+               href="{{ url_for('painel.inicio') if chave == 'inicio' else url_for('painel.inicio', secao=chave) }}"
+               {% if atual == chave %}aria-current="page"{% endif %}>
+                <span aria-hidden="true">
+                    {% if chave == 'inicio' %}▦{% else %}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/>
+                    </svg>
+                    {% endif %}
+                </span>
+                {{ titulo }}
+            </a>
+            {% endif %}
+            {% endfor %}
+            <button type="button" class="link-menu" data-dialogo="preferencias" aria-haspopup="dialog" aria-controls="preferencias">
+                <span aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M3 7h4m4 0h10M3 17h10m4 0h4"/>
+                        <circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>
+                    </svg>
+                </span>
+                Configurações
+            </button>
+        </nav>
+
+        <div class="sessao"
+             data-restante="{{ tempo_restante_ms }}"
+             data-duracao="{{ config.PERMANENT_SESSION_LIFETIME.total_seconds() * 1000 }}"
+             data-login="{{ url_for('main.tela_login', sessao_expirada=1) }}">
+            <div class="sessao-linha">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+                </svg>
+                <span id="rotulo-tempo">Sessão expira em</span>
+                <span role="timer" aria-labelledby="rotulo-tempo"></span>
+            </div>
+            <div class="sessao-trilha" aria-hidden="true"><span></span></div>
+        </div>
+    </aside>
+
+    <div class="pagina">
+        <header class="cabecalho" id="topo" tabindex="-1">
+            <button class="controle" id="alternar" aria-controls="lateral" aria-label="Alternar menu" aria-expanded="false">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+            <span class="caminho">Painel <span>/</span> <strong>{{ 'Painel de sistema' if atual == 'inicio' else menus[atual] }}</strong></span>
+
+            <details class="perfil">
+                {% set avatar %}
+                    <span class="avatar" aria-hidden="true">{{ (nome or 'U')[:1] | upper }}
+                        {% set padrao = url_for('painel.avatar_padrao') if nivel|trim|lower == 'administrador' else '' %}
+                        {% if foto or padrao %}
+                        <img src="{{ foto or padrao }}" data-padrao="{{ padrao }}" alt="" referrerpolicy="no-referrer">
+                        {% endif %}
+                    </span>
+                {% endset %}
+                <summary class="usuario">
+                    {{ avatar }}
+                    <span class="identidade"><strong>{{ nome }}</strong><small>{{ nivel }}</small></span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5Z" fill="currentColor"/></svg>
+                </summary>
+                <div class="opcoes">
+                    <div class="resumo-conta">
+                        {{ avatar }}
+                        <div><strong>{{ nome }}</strong><small>{{ nivel }}</small></div>
+                    </div>
+                    <button data-dialogo="edicao"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/></svg>Editar Perfil</button>
+                    <button data-dialogo="preferencias"><svg viewBox="0 0 24 24"><path d="M10 2h4l1 3 2 1 3-.5 2 3.5-2 2v2l2 2-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5L2 15l2-2v-2L2 9l2-3.5 3 .5 2-1Z"/><circle cx="12" cy="12" r="3"/></svg>Configurações</button>
+                    <form action="{{ url_for('painel.logout') }}" method="post">
+                        <button type="submit"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sair</button>
+                    </form>
+                </div>
+            </details>
+        </header>
+
+        <main>
+
+            {% include 'configuracoes.html' %}
+            <dialog id="edicao" aria-labelledby="titulo-edicao">
+                <div class="topo-perfil">
+                    <h2 id="titulo-edicao">Editar perfil</h2>
+                    <button type="button" aria-label="Fechar" data-fechar>×</button>
+                </div>
+                <div id="dados-perfil" data-url="{{ url_for('painel.dados_perfil') }}"></div>
+            </dialog>
+            {% if atual != 'inicio' and not (usuarios and usuarios.acao == 'listar') %}
+            <div class="titulo-pagina">
+                <div>
+                    <p class="legenda">SEU ESPAÇO DE GESTÃO</p>
+                    <h1>{{ usuarios.titulo if usuarios else menus[atual] }}</h1>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if atual == 'inicio' %}
+            <section class="boas-vindas" aria-labelledby="titulo-inicial">
+                <div>
+                    <p class="legenda">VISÃO GERAL</p>
+                    <h1 class="titulo-inicial" id="titulo-inicial">Painel do sistema</h1>
+                    <p class="saudacao">Seja bem-vindo ao sistema <strong>{{ marca }}</strong>!</p>
+                </div>
+                <div class="bussola">
+                    <img src="{{ url_for('static', filename=config.LOGO) }}" alt="">
+                </div>
+            </section>
+            <section class="area-conteudo" aria-labelledby="titulo-resumo">
+                <div class="titulo-secao">
+                    <h2 id="titulo-resumo">Resumo do sistema</h2>
+                    <span>Visão geral</span>
+                </div>
+                <div class="sem-dados">
+                    <span class="icone-resumo" aria-hidden="true">▥</span>
+                    <h3>Nenhum indicador disponível</h3>
+                    <p>Os dados aparecerão aqui conforme os módulos forem adicionados ao sistema.</p>
+                </div>
+            </section>
+
+            {% elif usuarios %}
+            {% include "usuarios.html" %}
+            {% else %}
+            <section class="area-conteudo">
+                <div class="sem-dados">
+                    <h2>{{ 'Gestão de usuários' if atual in submenu else 'Consulta de relatórios' }}</h2>
+                    <p>Esta seção ainda está em desenvolvimento.</p>
+                </div>
+            </section>
+            {% endif %}
+
+        </main>
+        <footer class="rodape">
+            <div class="rodape-conteudo">
+                <div class="rodape-marca">
+                    <img src="{{ url_for('static', filename=config.ICONE) }}" width="36" height="36" alt="">
+                    <strong>{{ marca }}</strong>
+                    <small>© {{ ano }} {{ marca }}. Todos os direitos reservados.</small>
+                </div>
+                <a class="rodape-topo" href="#topo">
+                    <span>Voltar ao topo</span>
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20V4m-7 7 7-7 7 7"/>
+                    </svg>
+                </a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
+
+
+
+
+
+

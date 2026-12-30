@@ -1,0 +1,171 @@
+﻿.menu-lateral { z-index: 5; }
+.menu-lateral[hidden], .fundo-menu[hidden] { display: none; }
+.menu-lateral[hidden] + .pagina { margin-left: 0; }
+.controle, .usuario, .opcoes button, dialog button {
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+}
+.controle { width: 42px; height: 42px; display: grid; place-items: center; background: #eff6fb; flex: none; }
+.fechar { display: none; }
+.perfil { margin-left: auto; position: relative; min-width: 0; }
+.usuario { padding: 6px 10px; list-style: none; }
+.usuario::-webkit-details-marker { display: none; }
+.usuario:hover, .perfil[open] summary, .opcoes button:hover, .controle:hover { background: #eaf4fb; color: #125681; }
+.perfil .usuario { border: 1px solid transparent; gap: 12px; color: #202633; }
+.perfil[open] .usuario, .perfil .usuario:hover { border-color: #8eafe6; background: white; }
+.perfil .avatar { box-shadow: none; }
+.perfil .usuario small { margin-top: 2px; }
+.identidade { min-width: 0; }
+.identidade strong, .identidade small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identidade small { color: #536e85; }
+.avatar { position: relative; overflow: hidden; background: #163f60; color: white; box-shadow: 0 0 0 2px white, 0 0 0 3px #a8d9ed; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.opcoes, dialog { background: white; color: #173b58; border: 1px solid #dce7ef; border-radius: 15px; box-shadow: 0 14px 40px #102e4926; }
+.opcoes { position: absolute; right: 0; top: calc(100% + 4px); z-index: 3; padding: 8px; width: min(250px, 88vw); min-width: 100%; border-radius: 9px; color: #202633; font-size: 14px; }
+.resumo-conta { display: flex; align-items: center; gap: 14px; padding: 10px 12px 16px; margin-bottom: 6px; border-bottom: 1px solid #dce1ea; overflow-wrap: anywhere; line-height: 1.5; }
+.resumo-conta .avatar { width: 50px; height: 50px; }
+.resumo-conta small { display: block; margin-top: 4px; color: #687383; }
+.opcoes button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 13px; border-radius: 5px; }
+.opcoes button:is(:hover, :focus-visible) { background: #eef3ff; color: #285fc4; }
+.opcoes button svg { color: #5484dc; }
+.opcoes form button:is(:hover, :focus-visible) { background: #fff2f2; color: #b42335; }
+.opcoes svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.opcoes form { border-top: 1px solid #dce1ea; margin-top: 6px; padding-top: 6px; color: #c13c49; }
+dialog { width: min(410px, 92vw); padding: 26px; }
+dialog h2 { margin: 0 0 22px; }
+dialog label { display: block; margin-bottom: 20px; line-height: 1.5; }
+dialog input:not([type=checkbox]) { display: block; width: 100%; margin-top: 6px; border: 1px solid #bbcdda; border-radius: 8px; padding: 10px; font: inherit; }
+dialog button { padding: 12px; background: #edf4fa; }
+dialog button:last-child { background: #14577c; color: white; }
+dialog::backdrop, .fundo-menu { background: #061c3580; }
+@media(max-width: 700px) {
+    .menu-lateral { width: min(300px, 87vw); padding: 24px 16px; }
+    .fechar { display: grid; position: absolute; right: 8px; top: 8px; font-size: 24px; background: #ffffff15; }
+    .fundo-menu { position: fixed; inset: 0; width: 100%; border: none; z-index: 4; }
+    body:has(.fundo-menu:not([hidden])) { overflow: hidden; }
+    .cabecalho { gap: 10px; padding: 10px 14px; }
+    .usuario { gap: 9px; padding-inline: 4px; }
+}
+:is(#edicao, #preferencias) { width:min(650px,94vw); max-height:90dvh; overflow:auto; margin:auto; padding:0; font-size:14px; }
+:is(#edicao, #preferencias) .topo-perfil, .acoes-perfil { display:flex; align-items:center; gap:10px; }
+:is(#edicao, #preferencias) .topo-perfil {
+    position:sticky;
+    top:0;
+    z-index:1;
+    justify-content:space-between;
+    padding:13px 20px 13px 24px;
+    background:linear-gradient(110deg, #102c48, #174967);
+    color:#fff;
+    box-shadow:0 3px 10px #102c481a;
+}
+:is(#edicao, #preferencias) h2 { margin:0; font-size:20px; font-weight:600; color:inherit; }
+:is(#edicao, #preferencias) .topo-perfil button {
+    background:#ffffff14;
+    color:#fff;
+    width:36px;
+    height:36px;
+    padding:0;
+    font-size:24px;
+    line-height:1;
+    border-radius:9px;
+}
+:is(#edicao, #preferencias) .topo-perfil button:hover { background:#ffffff30; }
+:is(#edicao, #preferencias) .topo-perfil button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+#dados-perfil, #preferencias form { padding:18px 22px; }
+:is(#edicao, #preferencias) label { grid-column:span var(--colunas); min-width:0; margin:0; font-weight:600; }
+:is(#edicao, #preferencias) .foto-perfil { text-align:center; }
+.foto-perfil img { display:block; margin:0 auto 6px; width:76px; height:76px; border-radius:50%; object-fit:cover; }
+.foto-perfil small { color:#48677c; font-weight:400; }
+:is(#edicao, #preferencias) h3 { font-size:15px; margin:18px 0 12px; border-bottom:1px solid #dce7ef; padding-bottom:7px; }
+.campos-perfil { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:12px; }
+:is(#edicao, #preferencias) input, :is(#edicao, #preferencias) select { box-sizing:border-box; width:100%; margin-top:4px; padding:8px; border:1px solid #bbcdda; border-radius:8px; background:white; color:#173b58; line-height:1.4; font-family:inherit; font-weight:400; font-size:14px; }
+.acoes-perfil { justify-content:flex-end; margin-top:20px; }
+@media(max-width:540px) { .campos-perfil { display:flex; flex-direction:column; } }
+
+.avisos-perfil {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    display: grid;
+    gap: 8px;
+    max-width: calc(100vw - 32px);
+}
+.aviso-perfil {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 12px 12px 18px;
+    border-radius: 10px;
+    background: #982d32;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 5px 18px #10294233;
+}
+
+.aviso-perfil button {
+    background: transparent;
+    color: inherit;
+    border: 0;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+
+
+.sucesso-perfil {
+    margin: auto;
+    box-sizing: border-box;
+    width: min(390px, 92vw);
+    text-align: center;
+    padding: 32px 24px 28px;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 24px 64px #071f3952;
+}
+.sucesso-perfil::backdrop { background: #071f3999; backdrop-filter: blur(3px); }
+.sucesso-perfil svg {
+    display: block;
+    width: 76px;
+    height: 76px;
+    padding: 12px;
+    box-sizing: border-box;
+    margin: 0 auto 20px;
+    background: #e3f8ef;
+    border-radius: 50%;
+    fill: #13815b;
+}
+.sucesso-perfil path {
+    fill: none;
+    stroke: white;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.sucesso-perfil h2 { font-size: 21px; line-height: 1.35; margin: 0 0 24px; }
+.sucesso-perfil button { min-width: 170px; font-weight: 600; }
+.sucesso-perfil button:hover { background: #103d60; }
+.sucesso-perfil button:focus-visible { outline: 3px solid #80bfdf; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+    .sucesso-perfil[open] { animation: abrir-sucesso 220ms ease-out; }
+    @keyframes abrir-sucesso {
+        from { opacity: 0; transform: translateY(10px) scale(.96); }
+        to { opacity: 1; transform: none; }
+    }
+}
+
+#preferencias h3:first-of-type { margin-top:0; }
+#preferencias .marca-config { grid-column:span 6; padding:12px; border:1px solid #dce7ef; border-radius:12px; background:#f6faff; }
+.marca-config img { display:block; height:58px; width:100%; object-fit:contain; margin:6px auto; }
+#preferencias input[type=file] { border:0; padding:0; background:transparent; font-size:12px; }
+#preferencias input::file-selector-button { border:0; background:#dfeefa; color:#14476b; padding:8px; border-radius:6px; cursor:pointer; }
+#preferencias small { display:block; color:#536e85; margin:8px 0 16px; }
+#preferencias .preferencia-local { display:flex; align-items:center; gap:9px; font-weight:400; margin-top:18px; }
+#preferencias #compacto { width:16px; margin:0; accent-color:#14577c; }
+#preferencias input:focus-visible { outline:2px solid #2683bd; outline-offset:2px; }
+#preferencias .acoes-perfil button:hover { filter:brightness(.94); }
